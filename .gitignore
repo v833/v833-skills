@@ -5,3 +5,5 @@ dist/
 .env
 .q-code/
 .sessions/
+private-token.md
+*.dpapi
