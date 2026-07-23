@@ -98,7 +98,8 @@ pm2 save
 2. 用 Python/`jq` 改 JSON，禁止手工截断
 3. `id` 唯一；插入位置：同类业务条目附近（常在 `sample-demand` 后 / `cloudflared` 前）
 4. 外部机应用用 `runtime.type=external` + `external: true`（见 reference）
-5. 写完后在容器内确认：
+5. `logs` 可选；collector **仅支持** `docker` / `journal`。pm2 应用不要写 `logs.type=pm2`（会告警 unsupported log type），与 gold-monitor 一样省略即可。
+6. 写完后在容器内确认：
 
 ```bash
 docker exec server-portal node -e "const d=require('/app/config/apps.json');console.log(d.apps.some(a=>a.id==='<id>'))"
@@ -117,8 +118,7 @@ docker exec server-portal node -e "const d=require('/app/config/apps.json');cons
   "healthUrl": "http://127.0.0.1:<port>/",
   "deployPath": "/opt/<id>",
   "runtime": { "type": "listen", "name": "<id>" },
-  "ports": [{ "port": <port>, "scope": "local" }],
-  "logs": { "type": "pm2", "name": "<id>" }
+  "ports": [{ "port": <port>, "scope": "local" }]
 }
 ```
 
@@ -141,6 +141,7 @@ docker exec server-portal node -e "const d=require('/app/config/apps.json');cons
 - 把登记当成「只配 Cloudflare」而跳过 dash 目录
 - 在 skill/git 中写入密码或 token
 - 重启/停止无关容器与 pm2 进程
+- 为 pm2/listen 应用写 `logs.type=pm2`（collector 仅支持 docker/journal，会导致 dash 警告）
 - 覆盖同名 `id` 不询问
 - 改 SSL 全局模式或删 catch-all ingress
 

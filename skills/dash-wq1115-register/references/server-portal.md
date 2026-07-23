@@ -40,7 +40,7 @@
 | `runtime.name` | yes | process/unit/container name |
 | `runtime.host` | external only | e.g. `154.40.58.139` |
 | `ports[]` | if any | `{ "port": number, "scope": "local"\|"public" }` |
-| `logs` | optional | `{ "type": "docker"\|"journal"\|"pm2", "name": "..." }` |
+| `logs` | optional | **only** `{ "type": "docker"\|"journal", "name": "..." }` — never `pm2` |
 | `external` | external apps | `true` |
 | `host` | external apps | remote host label |
 
@@ -50,6 +50,19 @@
 - `docker` — 本机容器
 - `systemd` — systemd unit
 - `external` — 非本机或纯外链；`healthUrl` 可用公网 URL
+
+## Logs support (collector)
+
+`scripts/collector.mjs` → `collectLogs()` **only** supports:
+
+- `docker` → `docker logs --tail N <name>`
+- `journal` → `journalctl -u <name> ...`
+
+Do **not** set `logs.type=pm2` (or any other type). Unsupported types mark the app as `warning` with reason:
+
+`log read failed: unsupported log type`
+
+For pm2 / static listen apps (torch, gold-monitor, key-material-card, etc.): **omit the `logs` field entirely**. Runtime + port + healthUrl are enough.
 
 ## Safe edit recipe (remote)
 
@@ -81,9 +94,9 @@ print("backup", bak)
 ## Static site pattern (torch)
 
 1. Pack local site → scp → `/opt/torch`
-2. `pm2 start python3 http.server 5811 --directory /opt/torch`
-3. Tunnel already/ maps `torch.wq1115.com` → `http://172.22.0.1:5811`
-4. apps.json entry `id=torch`, `logs.type=pm2`
+2. `pm2 start python3 http.server 5811 --directory /opt/torch` then `pm2 save`
+3. Tunnel maps `torch.wq1115.com` → `http://172.22.0.1:5811` (and/or Cloudflare Worker for static)
+4. apps.json entry `id=torch` with `runtime.type=listen`, **no `logs` field**
 
 ## Port hygiene
 
