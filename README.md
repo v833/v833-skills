@@ -10,6 +10,12 @@ Builds, exposes, updates, and verifies user-created programs or websites through
 
 Secrets are intentionally excluded from the repository. Configure a token locally with `CLOUDFLARE_API_TOKEN`, a private untracked `references/private-token.md`, or a DPAPI encrypted local secret.
 
+### dash-wq1115-register
+
+Registers websites and services into the Server Portal catalog at `https://dash.wq1115.com/` (`/opt/server-portal/config/apps.json` on host `103.240.199.204`). Covers origin runtime (pm2/static/node), `apps.json` backup+edit, and verification.
+
+Complements `cloudflare-public-deploy`: use that skill for DNS/Tunnel/public HTTPS; use this skill so the app appears on the dash board.
+
 ### github-followup-issue
 
 Creates high-quality follow-up GitHub issues when an agent discovers a separate problem, defect, missing test, documentation gap, DX improvement, architecture risk, security concern, or optimization while working on an issue, PR, code review, debugging task, QA pass, or implementation.
@@ -28,6 +34,7 @@ Copy the skill folder into one of your agent skill directories:
 
 ```powershell
 Copy-Item -Recurse .\skills\cloudflare-public-deploy "$env:USERPROFILE\.agents\skills\cloudflare-public-deploy"
+Copy-Item -Recurse .\skills\dash-wq1115-register "$env:USERPROFILE\.agents\skills\dash-wq1115-register"
 Copy-Item -Recurse .\skills\github-followup-issue "$env:USERPROFILE\.agents\skills\github-followup-issue"
 ```
 
@@ -42,6 +49,10 @@ skills/
     references/
       wq1115-cloudflare.md
       private-token.example.md
+  dash-wq1115-register/
+    SKILL.md
+    references/
+      server-portal.md
   github-followup-issue/
     SKILL.md
 ```
