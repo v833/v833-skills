@@ -10,6 +10,10 @@ Builds, exposes, updates, and verifies user-created programs or websites through
 
 Secrets are intentionally excluded from the repository. Configure a token locally with `CLOUDFLARE_API_TOKEN`, a private untracked `references/private-token.md`, or a DPAPI encrypted local secret.
 
+### context-handoff
+
+Persists precise task state to `HANDOFF.md` before context compaction, clearing, or session changes, then verifies that state against the current workspace when work resumes. It preserves pending work, file locations, validation results, constraints, and failed approaches that lossy summaries often omit.
+
 ### dash-wq1115-register
 
 Registers websites and services into the Server Portal catalog at `https://dash.wq1115.com/` (`/opt/server-portal/config/apps.json` on host `103.240.199.204`). Covers origin runtime (pm2/static/node), `apps.json` backup+edit, and verification.
@@ -34,6 +38,7 @@ Copy the skill folder into one of your agent skill directories:
 
 ```powershell
 Copy-Item -Recurse .\skills\cloudflare-public-deploy "$env:USERPROFILE\.agents\skills\cloudflare-public-deploy"
+Copy-Item -Recurse .\skills\context-handoff "$env:USERPROFILE\.agents\skills\context-handoff"
 Copy-Item -Recurse .\skills\dash-wq1115-register "$env:USERPROFILE\.agents\skills\dash-wq1115-register"
 Copy-Item -Recurse .\skills\github-followup-issue "$env:USERPROFILE\.agents\skills\github-followup-issue"
 ```
@@ -49,6 +54,8 @@ skills/
     references/
       wq1115-cloudflare.md
       private-token.example.md
+  context-handoff/
+    SKILL.md
   dash-wq1115-register/
     SKILL.md
     references/
